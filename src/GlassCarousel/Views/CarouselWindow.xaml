@@ -1,0 +1,180 @@
+<Window x:Class="GlassCarousel.Views.CarouselWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:GlassCarousel.Models"
+        Title="GlassCarousel"
+        WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="False"
+        Background="Transparent" ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+        SizeToContent="WidthAndHeight" Focusable="False"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        PreviewMouseWheel="Window_PreviewMouseWheel">
+
+    <Window.Resources>
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+        <!-- Botão circular translúcido (setas, +, engrenagem) -->
+        <Style x:Key="GlassButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="17" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#33FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#22FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.25"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Root: recebe a película escura (cor definida no code-behind conforme a configuração) -->
+    <Border x:Name="Root" CornerRadius="8" BorderThickness="1" BorderBrush="#40FFFFFF">
+        <Grid>
+            <!-- Brilho sutil no topo (efeito de vidro) -->
+            <Border CornerRadius="8" IsHitTestVisible="False">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#26FFFFFF" Offset="0"/>
+                        <GradientStop Color="#08FFFFFF" Offset="0.5"/>
+                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <Grid Margin="10,6,10,6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button x:Name="PrevButton" Grid.Column="0" Style="{StaticResource GlassButton}" Content="&#xE76B;"
+                            ToolTip="Página anterior" Click="Prev_Click" AllowDrop="True" DragOver="Arrow_DragOver"/>
+
+                    <!-- Área visível do carrossel: recorta o que está fora da página atual -->
+                    <Grid x:Name="Viewport" Grid.Column="1" ClipToBounds="True"
+                          Width="{Binding ViewportWidth}" Height="{Binding CellHeight}">
+                        <ItemsControl x:Name="GamesList" ItemsSource="{Binding Games}"
+                                      HorizontalAlignment="Left" Focusable="False">
+                            <ItemsControl.RenderTransform>
+                                <TranslateTransform x:Name="Slide" X="0"/>
+                            </ItemsControl.RenderTransform>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type models:GameEntry}">
+                                    <Border Width="{Binding DataContext.CellWidth, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            Height="{Binding DataContext.CellHeight, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            CornerRadius="14" Cursor="Hand" AllowDrop="True"
+                                            ToolTip="{Binding Name}"
+                                            PreviewMouseLeftButtonDown="Cell_PreviewMouseLeftButtonDown"
+                                            PreviewMouseMove="Cell_PreviewMouseMove"
+                                            MouseLeftButtonUp="Cell_MouseLeftButtonUp"
+                                            MouseEnter="Cell_MouseEnter"
+                                            MouseLeave="Cell_MouseLeave"
+                                            DragOver="Cell_DragOver"
+                                            Drop="Cell_Drop">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="Transparent"/>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#1FFFFFFF"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Abrir" Click="Menu_Open"/>
+                                                <MenuItem Header="Editar nome e ícone…" Click="Menu_Edit"/>
+                                                <MenuItem Header="Abrir local do arquivo" Click="Menu_ShowInFolder"/>
+                                                <Separator/>
+                                                <MenuItem Header="Remover da barra" Click="Menu_Remove"/>
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
+
+                                        <!-- Child precisa ser este StackPanel: o code-behind anima o primeiro filho (Image) -->
+                                        <StackPanel Margin="0,16,0,0" VerticalAlignment="Top" HorizontalAlignment="Center"
+                                                    Width="{Binding DataContext.CellWidth, RelativeSource={RelativeSource AncestorType={x:Type Window}}}">
+                                            <Image Source="{Binding Icon}"
+                                                   Width="{Binding DataContext.IconSize, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                   Height="{Binding DataContext.IconSize, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                   HorizontalAlignment="Center" Stretch="Uniform"
+                                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                                   RenderTransformOrigin="0.5,0.5">
+                                                <Image.Effect>
+                                                    <DropShadowEffect BlurRadius="14" ShadowDepth="3" Direction="270" Opacity="0.35"/>
+                                                </Image.Effect>
+                                            </Image>
+                                            <TextBlock Text="{Binding Name}" Margin="6,8,6,0"
+                                                       Foreground="White" Opacity="0.82" FontSize="11"
+                                                       TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Clique em  +  para adicionar seu primeiro jogo"
+                                   Foreground="White" Opacity="0.7" Width="220" TextAlignment="Center" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+
+                    <Button x:Name="NextButton" Grid.Column="2" Style="{StaticResource GlassButton}" Content="&#xE76C;"
+                            ToolTip="Próxima página" Click="Next_Click" AllowDrop="True" DragOver="Arrow_DragOver"/>
+
+                    <Rectangle Grid.Column="3" Width="1" Height="36" Margin="8,0" Fill="White" Opacity="0.2"/>
+
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource GlassButton}" Content="&#xE710;" ToolTip="Adicionar jogo ou aplicativo" Click="Add_Click"/>
+                        <Button Style="{StaticResource GlassButton}" Content="&#xE713;" ToolTip="Configurações" Click="Settings_Click"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Indicador de página -->
+                <StackPanel x:Name="Dots" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

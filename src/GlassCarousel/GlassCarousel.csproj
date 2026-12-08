@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- WinForms é usado apenas para o ícone da bandeja (NotifyIcon) e para enumerar monitores (Screen). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>GlassCarousel</RootNamespace>
+    <AssemblyName>GlassCarousel</AssemblyName>
+    <ApplicationIcon>Assets\GlassCarousel.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <Product>GlassCarousel</Product>
+    <Company>GlassCarousel</Company>
+    <Description>Launcher de jogos e aplicativos em carrossel glassmorphism</Description>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- WPF0001: o tema Fluent (ThemeMode) ainda é marcado como experimental no WPF; usado só nas janelas de configurações. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\GlassCarousel.ico" />
+  </ItemGroup>
+
+</Project>

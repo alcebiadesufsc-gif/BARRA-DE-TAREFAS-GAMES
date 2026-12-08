@@ -1,0 +1,35 @@
+# Compila o app e o instalador em um runner Windows (não precisa de nada instalado no seu PC).
+name: Build GlassCarousel
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Instalar Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build + instalador
+        shell: pwsh
+        run: ./build.ps1 -Version 1.0.0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlassCarousel-Instalador
+          path: dist/*.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlassCarousel-Portatil-win-x64
+          path: publish/win-x64/**

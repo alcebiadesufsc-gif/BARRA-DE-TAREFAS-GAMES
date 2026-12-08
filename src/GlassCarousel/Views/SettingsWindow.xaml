@@ -1,0 +1,156 @@
+<Window x:Class="GlassCarousel.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:GlassCarousel.Models"
+        Title="GlassCarousel — Configurações" Width="760" Height="600" MinWidth="680" MinHeight="520"
+        ThemeMode="System" WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,18,0,6"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Opacity" Value="0.65"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+    </Window.Resources>
+
+    <TabControl Margin="12">
+
+        <!-- ============ APARÊNCIA ============ -->
+        <TabItem Header="Aparência">
+            <StackPanel Margin="24,8,24,16" MaxWidth="560" HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Opacidade do fundo"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="64"/></Grid.ColumnDefinitions>
+                    <Slider x:Name="OpacitySlider" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Value="{Binding BackgroundOpacity, Mode=TwoWay}"/>
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Text="{Binding Value, ElementName=OpacitySlider, StringFormat={}{0:0}%}"/>
+                </Grid>
+                <TextBlock Style="{StaticResource Hint}" Text="0% mostra só o vidro fosco; valores maiores escurecem o fundo para melhorar a leitura."/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Tamanho dos ícones"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="64"/></Grid.ColumnDefinitions>
+                    <Slider x:Name="IconSizeSlider" Minimum="48" Maximum="128" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Value="{Binding IconSize, Mode=TwoWay}"/>
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Text="{Binding Value, ElementName=IconSizeSlider, StringFormat={}{0:0} px}"/>
+                </Grid>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Ícones por página"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="64"/></Grid.ColumnDefinitions>
+                    <Slider x:Name="PerPageSlider" Minimum="3" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Value="{Binding IconsPerPage, Mode=TwoWay}"/>
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Text="{Binding Value, ElementName=PerPageSlider, StringFormat={}{0:0}}"/>
+                </Grid>
+
+                <CheckBox Margin="0,24,0,0" Content="Animações ativadas (navegação, zoom dos ícones, aparecer/ocultar)"
+                          IsChecked="{Binding AnimationsEnabled, Mode=TwoWay}"/>
+            </StackPanel>
+        </TabItem>
+
+        <!-- ============ POSIÇÃO ============ -->
+        <TabItem Header="Posição">
+            <StackPanel Margin="24,8,24,16" MaxWidth="560" HorizontalAlignment="Left">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Posição da barra"/>
+                <ComboBox x:Name="PositionCombo" SelectedValuePath="Key" DisplayMemberPath="Value"
+                          SelectedValue="{Binding Position, Mode=TwoWay}" HorizontalAlignment="Left" MinWidth="260"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Distância do topo"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="64"/></Grid.ColumnDefinitions>
+                    <Slider x:Name="OffsetSlider" Minimum="0" Maximum="400" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Value="{Binding TopOffset, Mode=TwoWay}"/>
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Text="{Binding Value, ElementName=OffsetSlider, StringFormat={}{0:0} px}"/>
+                </Grid>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Monitor"/>
+                <ComboBox x:Name="MonitorCombo" SelectedValuePath="Key" DisplayMemberPath="Value"
+                          SelectedValue="{Binding MonitorIndex, Mode=TwoWay}" HorizontalAlignment="Left" MinWidth="320"/>
+                <TextBlock Style="{StaticResource Hint}" Text="A distância é medida a partir do topo da área útil do monitor (abaixo de uma barra de tarefas no topo, se houver)."/>
+            </StackPanel>
+        </TabItem>
+
+        <!-- ============ COMPORTAMENTO ============ -->
+        <TabItem Header="Comportamento">
+            <StackPanel Margin="24,8,24,16" MaxWidth="600" HorizontalAlignment="Left">
+                <CheckBox Margin="0,18,0,0" Content="Exibir a barra somente quando a área de trabalho estiver em primeiro plano"
+                          IsChecked="{Binding ShowOnlyOnDesktop, Mode=TwoWay}"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="24,4,0,0"
+                           Text="Quando uma janela de aplicativo estiver em foco, a barra se oculta sozinha. Desativado: a barra fica sempre visível, por cima das janelas."/>
+
+                <CheckBox Margin="0,22,0,0" Content="Iniciar o GlassCarousel junto com o Windows"
+                          IsChecked="{Binding StartWithWindows, Mode=TwoWay}"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="24,4,0,0"
+                           Text="Usa a inicialização do seu usuário; não exige administrador."/>
+            </StackPanel>
+        </TabItem>
+
+        <!-- ============ BIBLIOTECA ============ -->
+        <TabItem Header="Biblioteca">
+            <Grid Margin="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <ListBox x:Name="LibraryList" SelectionMode="Single" AllowDrop="True" HorizontalContentAlignment="Stretch"
+                         MouseDoubleClick="LibraryList_MouseDoubleClick"
+                         PreviewMouseLeftButtonDown="LibraryList_PreviewMouseLeftButtonDown"
+                         PreviewMouseMove="LibraryList_PreviewMouseMove"
+                         DragOver="LibraryList_DragOver" Drop="LibraryList_Drop">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:GameEntry}">
+                            <Grid Margin="4,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="48"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Width="40" Height="40" Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Path}" Opacity="0.6" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" Width="150">
+                    <Button Content="Adicionar…" Click="Add_Click" Margin="0,0,0,8" HorizontalAlignment="Stretch"/>
+                    <Button Content="Editar…" Click="Edit_Click" Margin="0,0,0,8" HorizontalAlignment="Stretch"/>
+                    <Button Content="Remover" Click="Remove_Click" Margin="0,0,0,8" HorizontalAlignment="Stretch"/>
+                    <Button Content="Mover para cima" Click="MoveUp_Click" Margin="0,16,0,8" HorizontalAlignment="Stretch"/>
+                    <Button Content="Mover para baixo" Click="MoveDown_Click" Margin="0,0,0,8" HorizontalAlignment="Stretch"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Você também pode arrastar e soltar os itens na lista, ou direto na barra."/>
+                </StackPanel>
+            </Grid>
+        </TabItem>
+
+        <!-- ============ SOBRE ============ -->
+        <TabItem Header="Sobre">
+            <StackPanel Margin="24,12,24,16" MaxWidth="600" HorizontalAlignment="Left">
+                <TextBlock Text="GlassCarousel" FontSize="22" FontWeight="SemiBold"/>
+                <TextBlock x:Name="VersionText" Style="{StaticResource Hint}"/>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Como usar"/>
+                <TextBlock TextWrapping="Wrap" LineHeight="22">
+                    • Clique em um ícone para abrir o jogo.<LineBreak/>
+                    • Botão + : adiciona um .exe. O ícone original é extraído automaticamente.<LineBreak/>
+                    • Botão direito em um ícone: editar nome/ícone, abrir a pasta ou remover.<LineBreak/>
+                    • Setas, roda do mouse ou os pontos inferiores mudam de página.<LineBreak/>
+                    • O ícone na bandeja do sistema (perto do relógio) reabre estas configurações.
+                </TextBlock>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Dados"/>
+                <TextBlock x:Name="DataPathText" Style="{StaticResource Hint}" Margin="0,0,0,8"/>
+                <Button Content="Abrir pasta de dados" Click="OpenData_Click" HorizontalAlignment="Left"/>
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>
